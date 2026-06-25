@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Paradise - Đặt Món Ngon Mỗi Ngày</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            padding-bottom: 60px;
+        }
+        header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin-bottom: 0.5rem; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Thanh tìm kiếm */
+        .search-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .search-container input {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .search-container input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 8px rgba(255,107,107,0.3);
+        }
+
+        /* Danh sách món ăn */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .food-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .food-card:hover {
+            transform: translateY(-5px);
+        }
+        .food-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .food-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .food-title {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        .food-desc {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+        .food-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+        .btn-order {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn-order:hover { background-color: #ff5252; }
+
+        /* Phân trang */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        .page-btn {
+            padding: 10px 18px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .page-btn.active, .page-btn:hover {
+            background-color: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        .page-btn:disabled {
+            background-color: #eee;
+            color: #aaa;
+            cursor: not-allowed;
+            border-color: #eee;
+        }
+
+        /* Hướng dẫn thanh toán QR */
+        .payment-section {
+            margin-top: 50px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .qr-code {
+            max-width: 250px;
+            width: 100%;
+            margin: 20px auto;
+            border: 5px solid #f8f9fa;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍔 Food Paradise 🍕</h1>
+        <p>Đặt hàng nhanh chóng - Giao hàng tận tay</p>
+    </header>
+
+    <div class="container">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Nhập tên món ăn cần tìm..." oninput="handleSearch()">
+        </div>
+
+        <div class="food-grid" id="foodGrid"></div>
+
+        <div class="pagination" id="pagination"></div>
+
+        <hr style="margin: 50px 0; border: 0; border-top: 1px dashed #ddd;">
+
+        <div class="payment-section">
+            <h2>Chuyển khoản & Hoàn tất đặt hàng</h2>
+            <p style="color: #666; margin-top: 10px;">Vui lòng quét mã QR bên dưới để thanh toán, sau đó nhấn nút "Điền Form Xác Nhận" để chúng tôi giao hàng.</p>
+            
+            <img src="https://i.postimg.cc/7YQkt7h5/ma-qr-code-la-gi-dung-de-lam-gi-cach-tao-ma-qr-nhanh-chong-(1)-(1).jpg" alt="Mã QR Thanh Toán" class="qr-code">
+            
+            <p style="font-weight: bold; margin-bottom: 15px; color: #2c3e50;">Nội dung chuyển khoản: [Tên của bạn] + [Số điện thoại]</p>
+            
+            <a href="https://forms.gle/YDBxdkNFwcToaGFZ8" target="_blank" class="btn-order" style="padding: 15px 40px; font-size: 1.1rem; display: inline-block;">👉 Bấm Để Điền Form Xác Nhận Đơn</a>
+        </div>
+    </div>
+
+    <script>
+        // Data 18 món ăn mẫu kèm ảnh minh họa trực quan
+        const foodData = [
+            { id: 1, name: "Phở Bò Gia Truyền", price: "55.000đ", desc: "Nước dùng đậm đà, bánh phở mềm dẻo kèm thịt bò tươi ngon.", img: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=400" },
+            { id: 2, name: "Bún Chả Hà Nội", price: "50.000đ", desc: "Chả nướng than hoa thơm phức cùng nước chấm đu đủ chua ngọt.", img: "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400" },
+            { id: 3, name: "Bánh Mì Đặc Biệt", price: "25.000đ", desc: "Bánh mì giòn rụm đầy đặn pate, xá xíu, chả lụa và rau thơm.", img: "https://images.unsplash.com/photo-1600454021970-351eff4a6554?w=400" },
+            { id: 4, name: "Cơm Tấm Sườn Bì Chả", price: "45.000đ", desc: "Sườn nướng mật ong vàng óng, bì chả tự làm chuẩn vị Sài Gòn.", img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" },
+            { id: 5, name: "Gà Rán Giòn Cay", price: "35.000đ", desc: "Gà rán lớp vỏ giòn rụm, thịt bên trong mềm mọng nước.", img: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=400" },
+            { id: 6, name: "Pizza Hải Sản Size M", price: "129.000đ", desc: "Tôm, mực, thanh cua phủ ngập tràn phô mai Mozzarella béo ngậy.", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400" },
+            { id: 7, name: "Mì Ý Sốt Bò Bằm", price: "60.000đ", desc: "Sợi mì dai ngon hòa quyện cùng sốt cà chua thịt bò bằm đậm đà.", img: "https://images.unsplash.com/photo-1516685018646-549198525c1b?w=400" },
+            { id: 8, name: "Trà Sữa Trân Châu", price: "30.000đ", desc: "Trà sữa đậm vị trà, béo vị sữa kèm trân châu đen siêu dẻo.", img: "https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=400" },
+            { id: 9, name: "Bánh Xèo Miền Tây", price: "40.000đ", desc: "Vỏ bánh giòn tan, nhân tôm thịt giá đỗ, ăn kèm rau rừng.", img: "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=400" },
+            { id: 10, name: "Bún Đậu Mắm Tôm", price: "65.000đ", desc: "Mẹt đầy đủ bún lá, đậu rán giòn, thịt chân giò, chả cốm.", img: "https://images.unsplash.com/photo-1621510456681-23a23cfb5f57?w=400" },
+            { id: 11, name: "Sushi Thập Cẩm", price: "150.000đ", desc: "Set 10 viên sushi gồm cá hồi, tôm, trứng cuộn chuẩn vị Nhật.", img: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=400" },
+            { id: 12, name: "Lẩu Thái Hải Sản Mini", price: "199.000đ", desc: "Nước lẩu chua cay chuẩn vị kèm khay hải sản tươi sống.", img: "https://images.unsplash.com/photo-1555126634-323283e090fa?w=400" },
+            { id: 13, name: "Gỏi Cuốn Tôm Thịt (4 chiếc)", price: "28.000đ", desc: "Tôm luộc, thịt ba chỉ, rau sống cuốn bánh tráng kèm tương chấm.", img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=400" },
+            { id: 14, name: "Kimbap Hàn Quốc", price: "35.000đ", desc: "Cơm cuộn rong biển nhân xúc xích, trứng, củ cải muối vàng.", img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=400" },
+            { id: 15, name: "Bún Bò Huế", price: "55.000đ", desc: "Sợi bún to, nước dùng thơm mùi sả mắm ruốc, kèm tiết và mọc.", img: "https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=400" },
+            { id: 16, name: "Cá Viên Chiên Thập Cẩm", price: "30.000đ", desc: "Mẹt ăn vặt gồm cá viên, bò viên, tôm viên chiên nóng hổi.", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+            { id: 17, name: "Nem Lụi Nướng (5 cây)", price: "45.000đ", desc: "Nem lụi nướng sả thơm lừng, chấm sốt gan đậu phộng đặc quánh.", img: "https://images.unsplash.com/photo-1608897013039-887f21d8c804?w=400" },
+            { id: 18, name: "Kem Trái Dừa Đặc Biệt", price: "35.000đ", desc: "Kem dừa mịn, béo ngậy đựng trong quả dừa xiêm cùng dừa nạo.", img: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400" }
+        ];
+
+        let filteredData = [...foodData]; // Data dùng để tìm kiếm
+        let currentPage = 1;
+        const itemsPerPage = 6;
+
+        // Hàm render hiển thị danh sách món ăn
+        function renderFoodItems(page) {
+            const foodGrid = document.getElementById('foodGrid');
+            foodGrid.innerHTML = '';
+            
+            // Tính toán vị trí bắt đầu và kết thúc của trang hiện tại
+            const startIndex = (page - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageItems = filteredData.slice(startIndex, endIndex);
+
+            if (pageItems.length === 0) {
+                foodGrid.innerHTML = `<p style="text-align:center; grid-column: 1/-1; color: #888;">Không tìm thấy món ăn nào phù hợp.</p>`;
+                return;
+            }
+
+            pageItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}" class="food-img">
+                    <div class="food-info">
+                        <h3 class="food-title">${item.name}</h3>
+                        <p class="food-desc">${item.desc}</p>
+                        <div class="food-price">${item.price}</div>
+                        <button class="btn-order" onclick="orderFood('${item.name}')">Đặt món ngay</button>
+                    </div>
+                `;
+                foodGrid.appendChild(card);
+            });
+        }
+
+        // Hàm điều khiển phân trang
+        function renderPagination() {
+            const paginationContainer = document.getElementById('pagination');
+            paginationContainer.innerHTML = '';
+            
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (totalPages <= 1) return; // Nếu chỉ có 1 trang thì không hiển thị thanh phân trang
+
+            // Nút Quay lại (Prev)
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'page-btn';
+            prevBtn.innerText = '«';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { currentPage--; updateUI(); };
+            paginationContainer.appendChild(prevBtn);
+
+            // Các nút số trang
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                btn.innerText = i;
+                btn.onclick = () => { currentPage = i; updateUI(); };
+                paginationContainer.appendChild(btn);
+            }
+
+            // Nút Tiếp theo (Next)
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'page-btn';
+            nextBtn.innerText = '»';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => { currentPage++; updateUI(); };
+            paginationContainer.appendChild(nextBtn);
+        }
+
+        // Hàm xử lý khi gõ tìm kiếm
+        function handleSearch() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+            filteredData = foodData.filter(item => 
+                item.name.toLowerCase().includes(keyword) || 
+                item.desc.toLowerCase().includes(keyword)
+            );
+            currentPage = 1; // Reset về trang 1 sau khi tìm kiếm
+            updateUI();
+        }
+
+        // Cập nhật lại giao diện
+        function updateUI() {
+            renderFoodItems(currentPage);
+            renderPagination();
+        }
+
+        // Hàm cuộn xuống khu vực thanh toán khi bấm nút "Đặt món ngay"
+        function orderFood(itemName) {
+            alert(`Bạn đã chọn món: ${itemName}.\nVui lòng cuộn xuống dưới quét mã QR để thanh toán và điền Form xác nhận!`);
+            document.querySelector('.payment-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Khởi chạy ứng dụng lần đầu
+        updateUI();
+    </script>
+</body>
+</html>
